@@ -77,8 +77,9 @@ class MainActivity : Activity() {
     // Main-thread scope tied to the Activity lifecycle (cancelled in onDestroy).
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var refreshJob: Job? = null
+    private var clockJob: Job? = null
 
-    private val timeFmt = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
     private val dateFmt = SimpleDateFormat("EEE, d MMM", Locale.getDefault())
     private val stampFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
@@ -97,6 +98,7 @@ class MainActivity : Activity() {
     private lateinit var pbStorage: ProgressBar
     private lateinit var tvServicesSummary: TextView
     private lateinit var tvLastRefresh: TextView
+    private lateinit var tvVersion: TextView
     private lateinit var btnTermux: Button
     private lateinit var btnSettings: Button
     private lateinit var btnRefresh: Button
@@ -109,6 +111,7 @@ class MainActivity : Activity() {
         buildServiceRows()
         setupButtons()
         tvDevice.text = "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}"
+        tvVersion.text = "v${readVersionName()}"
         renderClock()
         maybeAskLocationPermission()
         btnTermux.requestFocus()
@@ -116,12 +119,14 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        startClock()
         startAutoRefresh()
     }
 
     override fun onPause() {
         // Stop polling while another app (Termux, Settings) is in front.
         refreshJob?.cancel()
+        clockJob?.cancel()
         super.onPause()
     }
 
@@ -171,6 +176,7 @@ class MainActivity : Activity() {
         pbStorage = findViewById(R.id.pbStorage)
         tvServicesSummary = findViewById(R.id.tvServicesSummary)
         tvLastRefresh = findViewById(R.id.tvLastRefresh)
+        tvVersion = findViewById(R.id.tvVersion)
         btnTermux = findViewById(R.id.btnTermux)
         btnSettings = findViewById(R.id.btnSettings)
         btnRefresh = findViewById(R.id.btnRefresh)
@@ -244,7 +250,25 @@ class MainActivity : Activity() {
         requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_LOCATION)
     }
 
+    @Suppress("DEPRECATION")
+    private fun readVersionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+    } catch (e: PackageManager.NameNotFoundException) {
+        "?"
+    }
+
     // ------------------------------------------------------------- refresh
+
+    /** Ticks exactly on each second boundary so the seconds never skip or stutter. */
+    private fun startClock() {
+        clockJob?.cancel()
+        clockJob = scope.launch {
+            while (isActive) {
+                renderClock()
+                delay(1000L - System.currentTimeMillis() % 1000L)
+            }
+        }
+    }
 
     private fun startAutoRefresh() {
         refreshJob?.cancel()
@@ -257,7 +281,6 @@ class MainActivity : Activity() {
     }
 
     private suspend fun refresh() {
-        renderClock()
         val snap = withContext(Dispatchers.IO) { collectSnapshot() }
         render(snap)
     }
@@ -382,20 +405,24 @@ class MainActivity : Activity() {
         tvSsh.text = "ssh -p 8022 $SSH_USER@${s.net.ip ?: "<IP>"}"
 
         // RAM
+        // Big line = used, small line = available.
         if (s.ramTotalMb > 0) {
-            val usedPct = ((s.ramTotalMb - s.ramAvailMb) * 100 / s.ramTotalMb).toInt()
-            tvRam.text = "${s.ramAvailMb} / ${s.ramTotalMb} MB"
+            val usedMb = s.ramTotalMb - s.ramAvailMb
+            val usedPct = (usedMb * 100 / s.ramTotalMb).toInt()
+            tvRam.text = "$usedMb / ${s.ramTotalMb} MB"
             pbRam.progress = usedPct
-            tvRamDetail.text = "$usedPct% used" + if (s.lowMemory) "  ·  LOW MEMORY" else ""
+            tvRamDetail.text = "${s.ramAvailMb} MB available  ·  $usedPct% used" +
+                if (s.lowMemory) "  ·  LOW MEMORY" else ""
             tvRamDetail.setTextColor(getColor(if (s.lowMemory) R.color.down_text else R.color.text_secondary))
         }
 
         // Storage
         if (s.storageTotalGb > 0) {
-            val usedPct = ((1 - s.storageFreeGb / s.storageTotalGb) * 100).toInt()
-            tvStorage.text = String.format(Locale.US, "%.1f GB free", s.storageFreeGb)
+            val usedGb = s.storageTotalGb - s.storageFreeGb
+            val usedPct = (usedGb / s.storageTotalGb * 100).toInt()
+            tvStorage.text = String.format(Locale.US, "%.1f / %.1f GB", usedGb, s.storageTotalGb)
             pbStorage.progress = usedPct
-            tvStorageDetail.text = String.format(Locale.US, "of %.1f GB  ·  %d%% used", s.storageTotalGb, usedPct)
+            tvStorageDetail.text = String.format(Locale.US, "%.1f GB free  ·  %d%% used", s.storageFreeGb, usedPct)
         } else {
             tvStorage.text = "n/a"
         }

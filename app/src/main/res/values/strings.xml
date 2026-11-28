@@ -7,8 +7,8 @@
     <string name="label_ip">IPv4 address</string>
     <string name="label_ssid">Wi-Fi SSID</string>
     <string name="label_ssh">SSH command</string>
-    <string name="label_ram">RAM available / total</string>
-    <string name="label_storage">Internal storage free</string>
+    <string name="label_ram">RAM used / total</string>
+    <string name="label_storage">Internal storage used / total</string>
     <string name="btn_termux">Open Termux</string>
     <string name="btn_settings">System Settings</string>
     <string name="btn_refresh">Refresh Now</string>

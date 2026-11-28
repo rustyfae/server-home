@@ -11,8 +11,19 @@ android {
         applicationId = "com.shubh.serverhome"
         minSdk = 28
         targetSdk = 33
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1-beta"
+    }
+
+    // Fixed key committed to the repo. Without it every CI run makes a fresh random
+    // debug key, and Android refuses to install the new APK over the old one.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {

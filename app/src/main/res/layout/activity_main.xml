@@ -69,6 +69,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-light"
+                android:fontFeatureSettings="tnum"
                 android:text="@string/placeholder"
                 android:textColor="@color/text_primary"
                 android:textSize="34sp" />
@@ -227,13 +228,28 @@
             android:text="@string/btn_refresh" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/tvLastRefresh"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:gravity="end"
-        android:text="@string/placeholder"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Deliberately almost invisible against the background -->
+        <TextView
+            android:id="@+id/tvVersion"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/version_text"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvLastRefresh"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/placeholder"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
 </LinearLayout>
