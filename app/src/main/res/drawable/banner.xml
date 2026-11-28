@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 Leanback banner shown in the Android TV app row -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#0D1117" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#161B22" android:pathData="M100,40h120v44h-120z M100,96h120v44h-120z" />
+    <path android:fillColor="#3FB950" android:pathData="M112,54h16v16h-16z M112,110h16v16h-16z" />
+    <path android:fillColor="#58A6FF" android:pathData="M140,58h68v8h-68z M140,114h68v8h-68z" />
+    <path android:fillColor="#1F6FEB" android:pathData="M0,172h320v8h-320z" />
+</vector>

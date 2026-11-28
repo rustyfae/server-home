@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain LinearLayouts only: no ConstraintLayout dependency, fast inflate on weak ARMv7 boxes.
+     Padding keeps content inside the TV overscan-safe area. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical"
+    android:paddingLeft="48dp"
+    android:paddingTop="27dp"
+    android:paddingRight="48dp"
+    android:paddingBottom="27dp">
+
+    <!-- ===== Header ===== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="@color/text_primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDevice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/placeholder"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="28dp"
+            android:background="@drawable/badge_unknown"
+            android:paddingLeft="14dp"
+            android:paddingTop="6dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="6dp"
+            android:text="@string/placeholder"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-light"
+                android:text="@string/placeholder"
+                android:textColor="@color/text_primary"
+                android:textSize="34sp" />
+
+            <TextView
+                android:id="@+id/tvUptime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/placeholder"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ===== Cards ===== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="20dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Network -->
+        <LinearLayout style="@style/Card">
+
+            <TextView style="@style/CardTitle" android:text="@string/card_network" />
+
+            <TextView style="@style/Label" android:layout_marginTop="0dp" android:text="@string/label_ip" />
+            <TextView
+                android:id="@+id/tvIp"
+                style="@style/Value"
+                android:text="@string/placeholder"
+                android:textSize="22sp" />
+
+            <TextView style="@style/Label" android:text="@string/label_ssid" />
+            <TextView
+                android:id="@+id/tvSsid"
+                style="@style/Value"
+                android:text="@string/placeholder" />
+
+            <TextView style="@style/Label" android:text="@string/label_ssh" />
+            <TextView
+                android:id="@+id/tvSsh"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/code_bg"
+                android:ellipsize="end"
+                android:fontFamily="monospace"
+                android:maxLines="2"
+                android:padding="10dp"
+                android:text="@string/placeholder"
+                android:textColor="@color/up_text"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <!-- Hardware vitals -->
+        <LinearLayout
+            style="@style/Card"
+            android:layout_marginLeft="16dp"
+            android:layout_marginRight="16dp">
+
+            <TextView style="@style/CardTitle" android:text="@string/card_vitals" />
+
+            <TextView style="@style/Label" android:layout_marginTop="0dp" android:text="@string/label_ram" />
+            <TextView
+                android:id="@+id/tvRam"
+                style="@style/Value"
+                android:text="@string/placeholder"
+                android:textSize="22sp" />
+            <ProgressBar
+                android:id="@+id/pbRam"
+                style="@style/TvProgress" />
+            <TextView
+                android:id="@+id/tvRamDetail"
+                style="@style/Label"
+                android:layout_marginTop="4dp"
+                android:text="@string/placeholder" />
+
+            <TextView style="@style/Label" android:layout_marginTop="14dp" android:text="@string/label_storage" />
+            <TextView
+                android:id="@+id/tvStorage"
+                style="@style/Value"
+                android:text="@string/placeholder"
+                android:textSize="22sp" />
+            <ProgressBar
+                android:id="@+id/pbStorage"
+                style="@style/TvProgress" />
+            <TextView
+                android:id="@+id/tvStorageDetail"
+                style="@style/Label"
+                android:layout_marginTop="4dp"
+                android:text="@string/placeholder" />
+        </LinearLayout>
+
+        <!-- Local services -->
+        <LinearLayout style="@style/Card">
+
+            <TextView style="@style/CardTitle" android:text="@string/card_services" />
+
+            <!-- Rows are inflated from item_service.xml in MainActivity -->
+            <LinearLayout
+                android:id="@+id/servicesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tvServicesSummary"
+                style="@style/Label"
+                android:text="@string/placeholder" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ===== D-pad buttons ===== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnTermux"
+            style="@style/TvButton"
+            android:nextFocusLeft="@id/btnTermux"
+            android:nextFocusRight="@id/btnSettings"
+            android:nextFocusUp="@id/btnTermux"
+            android:nextFocusDown="@id/btnTermux"
+            android:text="@string/btn_termux" />
+
+        <Button
+            android:id="@+id/btnSettings"
+            style="@style/TvButton"
+            android:layout_marginLeft="16dp"
+            android:layout_marginRight="16dp"
+            android:nextFocusLeft="@id/btnTermux"
+            android:nextFocusRight="@id/btnRefresh"
+            android:nextFocusUp="@id/btnSettings"
+            android:nextFocusDown="@id/btnSettings"
+            android:text="@string/btn_settings" />
+
+        <Button
+            android:id="@+id/btnRefresh"
+            style="@style/TvButton"
+            android:nextFocusLeft="@id/btnSettings"
+            android:nextFocusRight="@id/btnRefresh"
+            android:nextFocusUp="@id/btnRefresh"
+            android:nextFocusDown="@id/btnRefresh"
+            android:text="@string/btn_refresh" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvLastRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="end"
+        android:text="@string/placeholder"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
+</LinearLayout>
